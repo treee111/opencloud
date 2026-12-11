@@ -11,5 +11,8 @@ type Wopi struct {
 
 	EnableMobile bool `yaml:"enable_mobile" env:"COLLABORATION_WOPI_ENABLE_MOBILE" desc:"Enable the mobile web view of the office web frontend. This feature applies to EuroOffice, where the product edition decides whether it covers editing as well." introductionVersion:"8.1.0"`
 
+	DisableEditorClose bool `yaml:"disable_editor_close" env:"COLLABORATION_WOPI_DISABLE_EDITOR_CLOSE" desc:"Hide the close button of the office web frontend, because the OpenCloud web UI already shows its own. If enabled, the CloseUrl is not sent to the office application. This feature applies to OnlyOffice, EuroOffice and Microsoft. The close button of Collabora is always hidden. Defaults to 'false'." introductionVersion:"%%NEXT%%"`
+	DisableEditorShare bool `yaml:"disable_editor_share" env:"COLLABORATION_WOPI_DISABLE_EDITOR_SHARE" desc:"Hide the share button of the office web frontend, because the OpenCloud web UI already shows its own. If enabled, the FileSharingUrl is not sent to the office application. This feature applies to OnlyOffice, EuroOffice and Microsoft. Defaults to 'false'." introductionVersion:"%%NEXT%%"`
+
 	DisabledExtensions []string `yaml:"disabled_extensions" env:"COLLABORATION_WOPI_DISABLED_EXTENSIONS" desc:"A comma separated list of file extensions the office web frontend must not offer, for example 'docx,xlsx'. Extensions are matched case-insensitively, with or without the leading dot." introductionVersion:"8.1.0"`
 }

@@ -3,6 +3,7 @@ package connector_test
 import (
 	"context"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"net/url"
 	"path"
@@ -2438,6 +2439,50 @@ var _ = Describe("FileConnector", func() {
 				Expect(response.Body.(*fileinfo.Collabora).LastModifiedTime).To(Equal("1970-07-08T08:30:49.0000000Z"))
 			})
 		})
+
+		DescribeTable("hides the close and share buttons of the editor",
+			func(product string, disableClose, disableShare bool) {
+				cfg.App.Product = product
+				cfg.Wopi.DisableEditorClose = disableClose
+				cfg.Wopi.DisableEditorShare = disableShare
+
+				ctx := middleware.WopiContextToCtx(context.Background(), wopiCtx)
+				// an empty user takes the guest path, no CheckPermission needed
+				ctx = ctxpkg.ContextSetUser(ctx, &userv1beta1.User{})
+				gatewayClient.On("Stat", mock.Anything, mock.Anything).Times(1).Return(&providerv1beta1.StatResponse{
+					Status: status.NewOK(ctx),
+					Info: &providerv1beta1.ResourceInfo{
+						Path:     "/path/to/test.docx",
+						Id:       &providerv1beta1.ResourceId{StorageId: "storageid", OpaqueId: "opaqueid", SpaceId: "spaceid"},
+						ParentId: &providerv1beta1.ResourceId{StorageId: "storageid", OpaqueId: "parentopaqueid", SpaceId: "spaceid"},
+					},
+				}, nil)
+
+				response, err := fc.CheckFileInfo(ctx)
+				Expect(err).ToNot(HaveOccurred())
+
+				// the editors look at the json, a missing key hides the button
+				body, err := json.Marshal(response.Body)
+				Expect(err).ToNot(HaveOccurred())
+				info := map[string]any{}
+				Expect(json.Unmarshal(body, &info)).To(Succeed())
+
+				for key, disabled := range map[string]bool{"CloseUrl": disableClose, "FileSharingUrl": disableShare} {
+					if disabled {
+						Expect(info).ToNot(HaveKey(key))
+					} else {
+						Expect(info).To(HaveKeyWithValue(key, Not(BeEmpty())))
+					}
+				}
+				Expect(info).To(HaveKeyWithValue("FileVersionUrl", Not(BeEmpty())))
+			},
+			Entry("OnlyOffice, both shown by default", "OnlyOffice", false, false),
+			Entry("OnlyOffice, without close", "OnlyOffice", true, false),
+			Entry("OnlyOffice, without share", "OnlyOffice", false, true),
+			Entry("OnlyOffice, without both", "OnlyOffice", true, true),
+			Entry("Microsoft, without both", "Microsoft", true, true),
+			Entry("Collabora, without both", "Collabora", true, true),
+		)
 
 		Describe("Breadcrumb brand", func() {
 			statFileInSpace := func(ctx context.Context) {

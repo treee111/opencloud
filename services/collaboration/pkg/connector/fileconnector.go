@@ -1336,6 +1336,14 @@ func (f *FileConnector) CheckFileInfo(ctx context.Context) (*ConnectorResponse, 
 		fileinfo.KeyUserCanNotWriteRelative: false,
 	}
 
+	// the editors hide these buttons when they don't get an url for them
+	if f.cfg.Wopi.DisableEditorClose {
+		delete(infoMap, fileinfo.KeyCloseURL)
+	}
+	if f.cfg.Wopi.DisableEditorShare {
+		delete(infoMap, fileinfo.KeyFileSharingURL)
+	}
+
 	// EuroOffice needs the size on an empty pdf to open the form editor, but
 	// breaks on a zero size for ods, odt and odp
 	size := int64(statRes.GetInfo().GetSize()) //nolint:gosec // a byte count never reaches the int64 ceiling

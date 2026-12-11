@@ -52,6 +52,9 @@ There are a few variables that you need to set:
 * `COLLABORATION_WOPI_ENABLE_MOBILE`:\
   Enables the mobile web view of the office web frontend. Only applies to EuroOffice. `ce` offers the mobile view for reading only, `de` and `ee` also for editing, so set `COLLABORATION_APP_PRODUCT_EDITION` accordingly.
 
+* `COLLABORATION_WOPI_DISABLE_EDITOR_CLOSE` and `COLLABORATION_WOPI_DISABLE_EDITOR_SHARE`:\
+  Hide the close or the share button of the office application. The webUI shows its own buttons for both next to the editor. Applies to OnlyOffice, EuroOffice and Microsoft. The close button of Collabora is always hidden.
+
 * `COLLABORATION_WOPI_DISABLED_EXTENSIONS`:\
   A comma separated list of file extensions the app must not offer, even though the document server announces them.\
   The webUI offers no editor of this app for them and opening such a file with it fails.\
